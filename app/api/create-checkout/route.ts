@@ -4,9 +4,11 @@ import { writeFileSync, mkdirSync, existsSync } from 'fs'
 import path from 'path'
 import { tmpdir } from 'os'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-02-25.clover' as any,
-})
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2026-02-25.clover' as any,
+  })
+}
 
 // Use /tmp for serverless compatibility
 function getStorePath() {
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
     // Create checkout session
     const baseUrl = process.env.NEXT_PUBLIC_URL || `https://${req.headers.get('host')}`
 
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [{
         price_data: {

@@ -5,18 +5,22 @@ import { tmpdir } from 'os'
 import Stripe from 'stripe'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-02-25.clover' as any,
-})
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2026-02-25.clover' as any,
+  })
+}
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+function getGenAI() {
+  return new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+}
 
 function getSessionPath(sessionId: string) {
   return path.join(tmpdir(), 'roastmyad-sessions', `${sessionId}.json`)
 }
 
 async function generateRoast(adCopy: string): Promise<any> {
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+  const model = getGenAI().getGenerativeModel({ model: 'gemini-1.5-flash' })
 
   const prompt = `You are a world-class direct response copywriter and Facebook ads expert. You are brutally honest, specific, and actionable. Never be vague. Always return valid JSON.
 
@@ -73,7 +77,7 @@ export async function GET(
       }
     }
 
-    const session = await stripe.checkout.sessions.retrieve(session_id)
+    const session = await getStripe().checkout.sessions.retrieve(session_id)
 
     if (session.payment_status !== 'paid') {
       return NextResponse.json({ status: 'pending', message: 'Payment not yet confirmed' })

@@ -5,17 +5,22 @@ import { readFileSync, writeFileSync, existsSync } from 'fs'
 import path from 'path'
 import { tmpdir } from 'os'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-02-25.clover' as any,
-})
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2026-02-25.clover' as any,
+  })
+}
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+function getGenAI() {
+  return new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+}
 
 function getSessionPath(sessionId: string) {
   return path.join(tmpdir(), 'roastmyad-sessions', `${sessionId}.json`)
 }
 
 async function generateRoast(adCopy: string): Promise<any> {
+  const genAI = getGenAI()
   const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
 
   const prompt = `You are a world-class direct response copywriter and Facebook ads expert. You are brutally honest, specific, and actionable. Never be vague. Always return valid JSON.
@@ -69,7 +74,7 @@ export async function POST(req: NextRequest) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
   if (webhookSecret && webhookSecret !== 'whsec_placeholder') {
     try {
-      event = stripe.webhooks.constructEvent(body, sig, webhookSecret)
+      event = getStripe().webhooks.constructEvent(body, sig, webhookSecret)
     } catch (err: any) {
       console.error('Webhook signature verification failed:', err.message)
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
