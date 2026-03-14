@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.grade-f { color: #ef4444; }
+.grade-d { color: #f97316; }
+.grade-c { color: #eab308; }
+.grade-b { color: #22c55e; }
+.grade-a { color: #22c55e; }
